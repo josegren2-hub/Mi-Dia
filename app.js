@@ -143,7 +143,12 @@ function pintar(){
 function enlaceGmail({url, message_id}) {
   if (typeof url === 'string' && url.startsWith('https://mail.google.com/')) return url;
   if (typeof message_id === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(message_id)) {
-    return 'https://mail.google.com/mail/?authuser=josegren2@gmail.com#all/' + message_id;
+    // La cuenta no va en el código público: si los datos cifrados traen gmail_authuser (esquema 1.2.0), se usa; si no, enlace sin cuenta.
+    const cuenta = (typeof D === 'object' && D && typeof D.gmail_authuser === 'string') ? D.gmail_authuser.trim() : '';
+    if (/^[^\s@/?#&]+@[^\s@/?#&]+\.[^\s@/?#&]+$/.test(cuenta)) {
+      return 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(cuenta) + '#all/' + message_id;
+    }
+    return 'https://mail.google.com/mail/#all/' + message_id;
   }
   return '';
 }
