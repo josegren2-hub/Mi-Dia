@@ -1,4 +1,4 @@
-const CACHE = 'mi-dia-v1';
+const CACHE = 'mi-dia-v2';
 const alcance = new URL(self.registration.scope);
 const rutaDatos = new URL('datos.enc', alcance);
 const shell = ['./', './index.html', './estilos.css', './app.js', './crypto.js', './manifest.webmanifest', './datos.enc', './icon-sja-192.png'];

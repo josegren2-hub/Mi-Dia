@@ -43,11 +43,11 @@ function vistaHoy(){
     +'<span class="chip"><span class="dot" style="background:var(--ok)"></span>Act. '+esc(formatoHora.format(new Date(D.generado_en)).toLowerCase())+'</span>';
   let o = '';
   if (D.para_fecha) o += '<div class="callout"><b>Mañana · '+esc(larga(D.para_fecha))+'</b>'+esc(h.lo_primero)+'</div>';
-  o+='<div class="sec">Audiencias<span class="n">Teamup</span></div><div class="card flat"><div class="aud-head" aria-hidden="true"><span>Hora</span><span>Causa y tipo</span><span>Nota / sala</span></div>';
+  o+='<div class="sec">Audiencias<span class="n">Teamup</span></div><div class="card flat"><div class="aud-head" aria-hidden="true"><span>Hora</span><span>Causa y tipo</span><span>Sala</span></div>';
   a.forEach(function(x){
     o+='<div class="aud"><div class="hr">'+esc(x.hora)+(x.hora_fin?'<small>a '+esc(x.hora_fin)+'</small>':'')+'</div>'
       +'<div class="lx"><strong>'+esc(x.causa||x.titulo)+'</strong>'+(x.tipo?'<small>'+esc(x.tipo)+'</small>':'')+'</div>'
-      +'<div class="nt"><b>'+esc(x.lugar)+'</b>'+esc(x.notas)+'</div></div>';
+      +'<div class="nt"><b>'+esc(x.lugar)+'</b>'+esc(x.notas)+botonNota(x, 'la audiencia '+(x.causa||x.titulo||''))+'</div></div>';
   });
   if (!a.length) o += '<p class="vacio">No hay audiencias programadas.</p>';
   o+='</div>';
@@ -61,8 +61,19 @@ function vistaHoy(){
     const url = enlaceGmail(x);
     let cuerpo='<div class="lx"><strong>'+esc(x.titulo)+'</strong><small>De '+esc(x.de)+'</small></div>'
       +'<span class="der"><span class="est '+e[1]+'">'+e[0]+'</span>'+(url?'<span class="abrir">Abrir <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>':'')+'</span>';
-    o+= url ? '<a class="row" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="Abrir en Gmail: '+esc(x.titulo)+'">'+cuerpo+'</a>'
-            : '<div class="row sinliga">'+cuerpo+'</div>';
+    const nota = botonNota(x, x.titulo);
+    if (!nota) {
+      o+= url ? '<a class="row" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="Abrir en Gmail: '+esc(x.titulo)+'">'+cuerpo+'</a>'
+              : '<div class="row sinliga">'+cuerpo+'</div>';
+    } else {
+      // Con botón «Nota» la fila deja de ser un solo enlace (no se pueden anidar enlaces): el texto abre Gmail y «Nota» el formulario.
+      const izq = '<div class="lx"><strong>'+esc(x.titulo)+'</strong><small>De '+esc(x.de)+'</small></div>';
+      o+= '<div class="row con-nota">'
+        + (url ? '<a class="ir-gmail" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="Abrir en Gmail: '+esc(x.titulo)+'">'+izq+'</a>' : izq)
+        + '<span class="der"><span class="est '+e[1]+'">'+e[0]+'</span>'
+        + (url?'<span class="abrir">Abrir <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span>':'')
+        + nota + '</span></div>';
+    }
   });
   if (!h.acuerdos_sise.length) o += '<p class="vacio">No hay acuerdos para mostrar.</p>';
   o+='</div><p class="nota">'+(h.correo_revisado?'El correo se revisó esta noche.':'El correo no se revisó esta noche.')+'</p>';
@@ -138,6 +149,19 @@ function pintar(){
   let pend=D.pendientes.filter(function(p){return p.estado==='esperando_ok'}).length;
   $('#badge-pend').textContent=pend||'';
   document.querySelectorAll('.filtros button').forEach(function(b){b.onclick=function(){filtro=b.dataset.f;pintar();}});
+}
+
+function enlaceNota(x) {
+  // Botón «Nota»: solo si el dato trae nota_url y es un formulario de Google por https.
+  const u = x && x.nota_url;
+  if (typeof u !== 'string') return '';
+  return (u.startsWith('https://docs.google.com/forms/') || u.startsWith('https://forms.gle/')) ? u : '';
+}
+function botonNota(x, que) {
+  const u = enlaceNota(x);
+  if (!u) return '';
+  return '<a class="nota-btn" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir nota de '+esc(que)+' en el formulario">'
+    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Nota</a>';
 }
 
 function enlaceGmail({url, message_id}) {
