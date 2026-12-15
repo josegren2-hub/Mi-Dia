@@ -176,3 +176,21 @@ a.row:focus-visible{outline:2px solid #bcd9ec;outline-offset:-2px}
 .row.con-nota .der{gap:6px}
 .row.con-nota .der .nota-btn{margin-top:1px}
 .nota-btn::after{content:'';position:absolute;inset:-6px -4px}
+
+/* Interruptor «Hoy | Día anterior» (boceto) */
+.seg-dia{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 14px 0;padding:4px;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--glass2)}
+.seg-dia button{height:36px;border:1px solid transparent;border-radius:var(--r);background:transparent;color:var(--mut);
+  font:600 13px var(--sans)}
+.seg-dia button.on{background:var(--btn);color:var(--ink);border-color:var(--btn)}
+.seg-dia button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.aviso-ayer{margin:12px 14px 0;padding:11px 12px;border:1px solid rgba(243,185,159,.45);border-left:3px solid var(--peach);
+  background:rgba(243,185,159,.10);border-radius:var(--r)}
+.aviso-ayer b{display:block;font:600 14px/1.3 var(--sans);color:var(--peach)}
+.aviso-ayer span{display:block;margin-top:3px;font-size:12.5px;color:var(--txt2)}
+.sin-ayer{margin-top:18px;text-align:center}
+/* Tinte sutil del modo día anterior para no confundirlo con hoy */
+body.modo-ayer .lh{border-bottom-color:rgba(243,185,159,.45)}
+body.modo-ayer .lh-t strong{color:var(--peach)}
+body.modo-ayer .card.flat{border-color:rgba(243,185,159,.22)}
+body.modo-ayer .seg-dia button.on{background:var(--peach);border-color:var(--peach);color:var(--ink)}

@@ -34,15 +34,37 @@ function clasePend(p){
   if(p.vence && dif(pf(p.vence),hoyF)>0) return 'c-late';
   return ESTADO[p.estado][1];
 }
-function vistaHoy(){
-  let h=D.hoy, a=h.audiencias;
-  $('#titulo').textContent='Hoy';
+function hayAyer() {
+  const a = D && D.ayer;
+  return !!(a && typeof a === 'object' && Array.isArray(a.audiencias) && Array.isArray(a.agenda) && Array.isArray(a.acuerdos_sise));
+}
+function fechaAyerTexto() {
+  let f = D.ayer && typeof D.ayer.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(D.ayer.fecha) ? D.ayer.fecha : '';
+  if (!f && D.para_fecha) { const d = pf(D.para_fecha); d.setUTCDate(d.getUTCDate() - 1); f = d.toISOString().slice(0, 10); }
+  return f ? cap(larga(f)) : 'Día anterior';
+}
+function interruptorDia(esAyer) {
+  if (!hayAyer()) return '';
+  return '<div class="seg-dia" role="group" aria-label="Elegir día">'
+    + '<button type="button" data-dia="hoy" class="'+(esAyer?'':'on')+'" aria-pressed="'+(!esAyer)+'">Hoy</button>'
+    + '<button type="button" data-dia="ayer" class="'+(esAyer?'on':'')+'" aria-pressed="'+esAyer+'">Día anterior</button></div>';
+}
+function vistaAyerSinDatos() {
+  $('#titulo').textContent = 'Día anterior';
+  $('#subtitulo').innerHTML = '';
+  return '<div class="seg-dia" role="group" aria-label="Elegir día"><button type="button" data-dia="hoy">Hoy</button><button type="button" data-dia="ayer" class="on" aria-pressed="true">Día anterior</button></div>'
+    + '<p class="vacio sin-ayer">Sin datos del día anterior.</p>';
+}
+function vistaHoy(esAyer){
+  let h=esAyer?D.ayer:D.hoy, a=h.audiencias;
+  $('#titulo').textContent=esAyer?'Día anterior':'Hoy';
   let sise=h.acuerdos_sise.filter(function(x){return x.estado!=='subido'}).length;
   $('#subtitulo').innerHTML='<span class="chip"><span class="dot" style="background:var(--info)"></span><b>'+a.length+'</b> audiencias</span>'
     +'<span class="chip"><span class="dot" style="background:var(--wait)"></span><b>'+sise+'</b> por subir al SISE</span>'
     +'<span class="chip"><span class="dot" style="background:var(--ok)"></span>Act. '+esc(formatoHora.format(new Date(D.generado_en)).toLowerCase())+'</span>';
-  let o = '';
-  if (D.para_fecha) o += '<div class="callout"><b>Mañana · '+esc(larga(D.para_fecha))+'</b>'+esc(h.lo_primero)+'</div>';
+  let o = interruptorDia(esAyer);
+  if (esAyer) o += '<div class="aviso-ayer"><b>'+esc(fechaAyerTexto())+' · día anterior</b><span>Estás viendo el día anterior, no hoy.</span></div>';
+  else if (D.para_fecha) o += '<div class="callout"><b>Mañana · '+esc(larga(D.para_fecha))+'</b>'+esc(h.lo_primero)+'</div>';
   o+='<div class="sec">Audiencias<span class="n">Teamup</span></div><div class="card flat"><div class="aud-head" aria-hidden="true"><span>Hora</span><span>Causa y tipo</span><span>Sala</span></div>';
   a.forEach(function(x){
     o+='<div class="aud"><div class="hr">'+esc(x.hora)+(x.hora_fin?'<small>a '+esc(x.hora_fin)+'</small>':'')+'</div>'
@@ -77,6 +99,7 @@ function vistaHoy(){
   });
   if (!h.acuerdos_sise.length) o += '<p class="vacio">No hay acuerdos para mostrar.</p>';
   o+='</div><p class="nota">'+(h.correo_revisado?'El correo se revisó esta noche.':'El correo no se revisó esta noche.')+'</p>';
+  if (esAyer) return o;
   o+='<div class="sec">Lo que viene<span class="n">próximos días</span></div><div class="card flat">';
   h.lo_que_viene.forEach(function(x){
     o+='<div class="row"><span class="lead">'+esc(x.cuando)+'</span><div class="lx"><strong>'+esc(x.titulo)+'</strong>'+(x.detalle?'<small>'+esc(x.detalle)+'</small>':'')+'</div><span class="meta">'+esc(x.meta)+'</span></div>';
@@ -137,7 +160,7 @@ let tab = pestañaActual();
 function pintar(){
   if (!D) return;
   hoyF = fechaActual();
-  let v = tab==='hoy'?vistaHoy():tab==='pendientes'?vistaPend():vistaPlat();
+  let v = tab==='hoy'?vistaHoy(false):tab==='ayer'?(hayAyer()?vistaHoy(true):vistaAyerSinDatos()):tab==='pendientes'?vistaPend():vistaPlat();
   const horas = (Date.now() - Date.parse(D.generado_en)) / 3600000;
   const edad = horas >= 48 ? Math.floor(horas / 24) + ' d' : Math.floor(horas) + ' h';
   const banner = horas > 26
@@ -145,7 +168,16 @@ function pintar(){
     : '';
   const nota = D.ejemplo === true ? '<p class="nota">Boceto con datos de ejemplo. Nada de esto es real.</p>' : '';
   $('#vista').innerHTML = banner + v + nota;
-  document.querySelectorAll('.dock button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+  document.body.classList.toggle('modo-ayer', tab==='ayer');
+  document.querySelectorAll('.seg-dia button').forEach(function(b){
+    b.onclick = function(){
+      const d = b.dataset.dia;
+      if (d === 'ayer' && tab !== 'ayer') irA('ayer', true);
+      else if (d === 'hoy' && tab === 'ayer') { if (history.state && history.state.desde === 'hoy') history.back(); else irA('hoy', false); }
+      else window.scrollTo(0, 0);
+    };
+  });
+  document.querySelectorAll('.dock button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab||(tab==='ayer'&&b.dataset.tab==='hoy'))});
   let pend=D.pendientes.filter(function(p){return p.estado==='esperando_ok'}).length;
   $('#badge-pend').textContent=pend||'';
   document.querySelectorAll('.filtros button').forEach(function(b){b.onclick=function(){filtro=b.dataset.f;pintar();}});
@@ -179,7 +211,7 @@ function enlaceGmail({url, message_id}) {
 
 function pestañaActual() {
   const nombre = location.hash.slice(1);
-  return ['hoy', 'pendientes', 'platicas'].includes(nombre) ? nombre : 'hoy';
+  return ['hoy', 'ayer', 'pendientes', 'platicas'].includes(nombre) ? nombre : 'hoy';
 }
 
 const claveGuardada = 'atelierMandoClave';
@@ -359,7 +391,7 @@ const instalada = (window.matchMedia && matchMedia('(display-mode: standalone)')
 function irA(nombre, empujar) {
   tab = nombre;
   const url = location.pathname + location.search + '#' + nombre;
-  if (empujar) history.pushState({tab: nombre}, '', url);
+  if (empujar) history.pushState(nombre === 'ayer' ? {tab: nombre, desde: tab === 'hoy' ? 'hoy' : 'otro'} : {tab: nombre}, '', url);
   else history.replaceState({tab: nombre}, '', url);
   window.scrollTo(0, 0);
   pintar();
