@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Anota tus ideas para el libro en cuanto lleguen.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ideas">
+  <title>Ideas del libro</title>
+  <script src="./theme.js"></script>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <button id="back" class="icon-btn" type="button" aria-label="Volver" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="brand" id="brand"><span id="header-title">Ideas del libro</span></div>
+      <div class="theme-control">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Apariencia" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu" title="Apariencia">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <div id="theme-menu" class="theme-menu" role="group" aria-label="Apariencia" hidden>
+          <p>Apariencia</p>
+          <button type="button" data-theme-choice="auto" aria-pressed="true"><span>Automático <small>Según el teléfono</small></span><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" data-theme-choice="light" aria-pressed="false"><span>Claro</span><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false"><span>Oscuro</span><span class="check" aria-hidden="true">✓</span></button>
+        </div>
+      </div>
+      <button id="settings-open" class="icon-btn" type="button" aria-label="Ajustes" title="Ajustes">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </header>
+
+    <main id="main-view">
+      <section class="compose" aria-labelledby="heading">
+        <h1 id="heading">Una nueva idea</h1>
+
+        <form id="idea-form">
+          <div class="editor">
+            <label for="idea" class="sr-only">Tu idea</label>
+            <textarea id="idea" autofocus placeholder="Escribe o dicta lo que se te ocurrió…" rows="5" lang="es-MX" autocapitalize="sentences" spellcheck="true" aria-describedby="char-count"></textarea>
+            <p id="interim" class="interim" hidden></p>
+            <p id="char-count" class="char-count" hidden></p>
+            <div class="editor-footer">
+              <span id="draft-status" class="draft-status">Se guarda en tu teléfono</span>
+            </div>
+            <p id="speech-hint" class="speech-hint" role="status" hidden></p>
+          </div>
+          <div class="compose-actions">
+            <button id="mic" class="mic" type="button" aria-pressed="false" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+              <span id="mic-label">Dictar</span>
+            </button>
+            <button id="save" class="primary" type="submit">Guardar</button>
+          </div>
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="banner" class="banner" role="status" hidden>
+          <span id="banner-text"></span>
+          <button id="banner-action" type="button" hidden>Conectar</button>
+        </div>
+      </section>
+
+      <section class="recent" aria-labelledby="recent-heading">
+        <div class="recent-head">
+          <h2 id="recent-heading">Últimas ideas</h2>
+          <button id="retry" type="button" class="text-btn" hidden>Reintentar envío</button>
+        </div>
+        <ul id="ideas" class="ideas"></ul>
+        <p id="empty" class="empty">Aquí aparecerán las ideas que guardes.</p>
+      </section>
+    </main>
+
+    <main id="settings-view" hidden>
+      <div class="settings-intro">
+        <h1>Conexión</h1>
+        <p class="intro">Conecta la app una sola vez para enviar tus ideas. Este teléfono recordará los datos.</p>
+      </div>
+      <form id="settings-form">
+        <div class="field">
+          <label for="endpoint">Dirección para enviar las ideas</label>
+          <input id="endpoint" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec" required>
+          <p class="help">Es la liga de la aplicación web de Google Apps Script.</p>
+        </div>
+        <div class="field">
+          <label for="token">Clave</label>
+          <div class="token-row">
+            <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu clave" required>
+            <button id="toggle-token" class="secondary" type="button" aria-controls="token" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="help">Se guarda únicamente en este teléfono. No la compartas en el chat.</p>
+        </div>
+        <p id="settings-error" class="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Guardar conexión</button>
+      </form>
+
+      <section class="appearance" aria-labelledby="appearance-heading">
+        <h2 id="appearance-heading">Apariencia</h2>
+        <div class="segments" role="group" aria-label="Elegir apariencia">
+          <button type="button" data-theme-choice="auto" aria-pressed="true">Automático</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Claro</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+        </div>
+        <p class="help">Automático sigue el modo claro u oscuro de tu teléfono.</p>
+      </section>
+
+      <section class="backup">
+        <div class="backup-row">
+          <div>
+            <h2>Respaldo</h2>
+            <p class="help">Descarga una copia de todas tus ideas.</p>
+          </div>
+          <button id="export" class="secondary" type="button">Descargar</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <noscript><p class="empty">Activa JavaScript en Chrome para usar esta app.</p></noscript>
+</body>
+</html>
